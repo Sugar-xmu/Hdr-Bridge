@@ -6,9 +6,14 @@
 
 整个 App 约 4000 行 Java、零第三方依赖、APK 约 70 KB，用一套脚本直接 `javac` + `aapt2` + `d8` 打包，不需要 Gradle。
 
+这里使用了Adobe增益图（gain map）的概念，参考
+
+<https://helpx.adobe.com/cn/camera-raw/desktop/hdr-and-advanced-output/gain-map.html>
+
 ---
 
 ## 为什么做这个
+
 
 普通的看图软件只显示合成后的那一张图，它不告诉你：
 
@@ -36,7 +41,6 @@
 | AVIF（PQ / HLG base） | 完整支持。纯 Java 解析 ISOBMFF 容器，读 `colr/nclx` 的 CICP，自动重标被平台丢掉传输函数的 bitmap |
 | AVIF（SDR base + `tmap` 增益图） | 支持（依赖系统解码器挂载 gain map） |
 | PNG / WebP 等 | 按普通图片显示，直方图 SDR 模式 |
-| JPEG XL | **仅识别并提示**。系统里有 `libjxl.so` 但不向 App 公开，`ImageDecoder` 不支持 `image/jxl` |
 
 ## 核心概念：为什么直方图有两套轴
 
