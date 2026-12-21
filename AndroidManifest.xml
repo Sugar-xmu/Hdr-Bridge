@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.hdrbridge"
+    android:versionCode="37"
+    android:versionName="8.0">
+
+    <uses-sdk
+        android:minSdkVersion="31"
+        android:targetSdkVersion="34" />
+
+    <application
+        android:label="HdrBridge"
+        android:icon="@drawable/ic_launcher"
+        android:largeHeap="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- HyperOS 无极窗口 2.0: allow continuous (free) resizing of our
+             freeform window instead of snapping to preset shapes -->
+        <property
+            android:name="miui.window.CVW_ENABLED"
+            android:value="true" />
+        <property
+            android:name="miui.window.CVW_MODE"
+            android:value="1" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density"
+            android:resizeableActivity="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ViewEntryActivity"
+            android:exported="true"
+            android:label="在HdrBridge查看"
+            android:resizeableActivity="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:label="在HdrBridge查看">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <!-- share target: appears in the system share sheet -->
+            <intent-filter android:label="在HdrBridge查看">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
