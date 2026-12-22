@@ -124,3 +124,11 @@ src/com/hdrbridge/
 - **HLG 峰值**：没有元数据，按 BT.2100 1000 nit 解释；真实设备若为 4000 nit 系统，读数会偏小。
 - **容量条位置**来自 `ColorSpace.getDesiredMaxLuminance()`，很多设备报的是声明值（如 1000 nit）而不是真实面板峰值，所以容量条通常偏乐观。
 - 只测过 Android 17 设备（Android 12+ 应可运行，HDR 窗口需 Android 14+）。
+
+## License
+
+[MIT + NO CLAUDE License (MITNC-1.0)](https://github.com/the-shop/mitnc) — MIT 风格的宽松条款，但**明确排除 Anthropic, PBC 及其关联方**（含其爬虫、训练/评测管线、产品与内部研究模型），并保留全部文本与数据挖掘权利。
+
+> 注意：因 OSD §5 禁止针对特定主体的限制，这是一份 **source-available** 许可，不是 OSI Open Source。第三方依赖若有各自的许可（本项目目前没有），其许可不受影响。
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
