@@ -2,9 +2,7 @@
 
 **A tiny Android viewer that shows what an HDR still image actually contains — base pixels, gain map, and the composed result — plus a luminance histogram that knows the difference between relative and absolute encoding.**
 
-一个用来「看穿」HDR 照片的小工具：同时展示 **Base 像素**、**增益图（gain map）** 和 **合成后的 uHDR**，并用两套不同的直方图轴区分「SDR base + 相对增益」与「PQ/HLG 绝对编码」。
-
-整个 App 约 4000 行 Java、零第三方依赖、APK 约 70 KB，用一套脚本直接 `javac` + `aapt2` + `d8` 打包，不需要 Gradle。
+一个用来「看穿」HDR 照片的小工具：同时展示 **Base 像素**、**增益图（gain map）** 和 **合成后的 uHDR**。
 
 这里使用了Adobe增益图（gain map）的概念，参考
 
@@ -12,35 +10,27 @@
 
 ---
 
-## 为什么做这个
+它会展示完整的HDR图片。如果是JPEG格式，支持单独抽出Base和Gainmap并查看，并展示图片的SDR/HDR直方图；如果是HDR原生编码格式的avif文件，可以按nit展示亮度值直方图。直方图上会展示显示器的容量（支持的最高亮度比率）。
 
-
-普通的看图软件只显示合成后的那一张图，它不告诉你：
-
-- 这张图是 **SDR base + 增益图**（Ultra HDR JPEG / AVIF），还是 **PQ / HLG 绝对编码的 HDR base**；
-- Base 和合成结果各自亮在哪里，峰值多少 nit；
-- 文件里那个增益图长什么样、方向是提亮还是压暗；
-- 当前这台显示器的容量在哪，画面有多少内容超了。
-
-这些问题在调 HDR 照片、做增益图、检查相机输出时都会碰到，但没有现成的手机端工具能直接读数字。HdrBridge 就是为了这个做的测量工具。
+鉴于某些设备（比如你米平板）的相册屏蔽了HDR，无法正常展示HDR图片，这就是一个极佳的轻量化的完整HDR图片查看器。
 
 ## 功能
 
 - 三种视图：**Base** / **增益图** / **完整 uHDR**（无增益图时「完整 uHDR」置灰，因为它和 Base 逐像素相同）
-- 带指数的直方图（log 轴），单位是 nit
-- 显示器容量条：超出「显示器声明峰值」的部分标红
+- 直方图nit/SDR-HDR，附带显示器容量条：超出「显示器声明峰值」的部分标红
 - 信息行：分辨率、色彩空间、Ultra HDR ✓、增益图尺寸与像素格式、PQ/HLG + 原色 + 位深、Base 峰值 nit、EXIF 摘要
-- 支持打开方式 / 分享入口（`在HdrBridge查看`），支持自由窗口和缩放平移
-- 超大图（> 8192 px 或 > 30 MP）走 `BitmapRegionDecoder` 流式路径，不整图进内存
+- 支持打开方式 / 分享入口（`在HdrBridge查看`），支持自由窗口和缩放平移。对小米平板做了特别优化（无极窗口）。
 
 ## 支持格式
 
 | 格式 | 支持情况 |
 |---|---|
-| Ultra HDR JPEG | 完整支持。`BitmapFactory` 自动挂载的 gain map 直接用；系统没挂载时手写 MPF 回退解析（也兼容非标准的 `MPF\0` 布局） |
-| AVIF（PQ / HLG base） | 完整支持。纯 Java 解析 ISOBMFF 容器，读 `colr/nclx` 的 CICP，自动重标被平台丢掉传输函数的 bitmap |
-| AVIF（SDR base + `tmap` 增益图） | 支持（依赖系统解码器挂载 gain map） |
-| PNG / WebP 等 | 按普通图片显示，直方图 SDR 模式 |
+| Ultra HDR JPEG | 支持解析Gainmap，系统没挂载时手写 MPF 回退解析（也兼容非标准的 `MPF\0` 布局） |
+| AVIF（PQ / HLG base） | 支持。纯 Java 解析 ISOBMFF 容器，读 `colr/nclx` 的 CICP，自动重标被平台丢掉传输函数的 bitmap |
+| PNG / WebP 等 | 按普通图片显示，直方图 SDR 模式（未测试） |
+| JPEG XL | 受限于Android，它不具备JXL解码器，因此暂不支持 |
+
+---
 
 ## 核心概念：为什么直方图有两套轴
 
@@ -134,7 +124,3 @@ src/com/hdrbridge/
 - **HLG 峰值**：没有元数据，按 BT.2100 1000 nit 解释；真实设备若为 4000 nit 系统，读数会偏小。
 - **容量条位置**来自 `ColorSpace.getDesiredMaxLuminance()`，很多设备报的是声明值（如 1000 nit）而不是真实面板峰值，所以容量条通常偏乐观。
 - 只测过 Android 17 设备（Android 12+ 应可运行，HDR 窗口需 Android 14+）。
-
-## License
-
-MIT
